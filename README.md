@@ -19,11 +19,10 @@
 ## Install
 
 ```sh
-brew tap picktek/pt-launcher https://github.com/picktek/pt-launcher
-brew install --cask picktek/pt-launcher/pt-launcher
+brew install picktek/apps/pt-launcher
 ```
 
-Or download the notarized zip from [Releases](https://github.com/picktek/pt-launcher/releases). Requires macOS 14 Sonoma or later, on Apple silicon or Intel.
+[Download from GitHub](https://github.com/picktek/pt-launcher/releases/latest) · macOS 14+ · Apple silicon and Intel
 
 ## What it does
 
