@@ -1,0 +1,18 @@
+{
+  "name": "pt-launcher",
+  "compatibility_date": "2026-10-03",
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "404-page"
+  },
+  "workers_dev": true,
+  "observability": {
+    "enabled": false
+  },
+  "routes": [
+    {
+      "pattern": "pt-launcher.ldev.cloud",
+      "custom_domain": true
+    }
+  ]
+}

@@ -1,0 +1,161 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
+    <channel>
+        <title>Codex</title>
+        <item>
+            <title>26.924.51851</title>
+            <pubDate>Tue, 29 Sep 2026 04:58:58 +0000</pubDate>
+            <sparkle:version>12111</sparkle:version>
+            <sparkle:shortVersionString>26.924.51851</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT-darwin-arm64-26.924.51851.zip" length="653405530" type="application/octet-stream" sparkle:edSignature="hQQvWkUwLUi449hera4vupdb4bMmsLtYmCk9X2O2y//rVBOPq3ZmIe2AE+MVylpbOg0MiuKHqEKbykq7V/pIDA==" />
+            <sparkle:deltas>
+                <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT12111-11645-arm64.delta" sparkle:deltaFrom="11645" length="4474622" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="979904" sparkle:deltaFromSparkleLocales="de,ar,el,ja,fa,uk,zh_CN" sparkle:edSignature="piq3T20H6Xpo67320pItKH2Tx8cYnn19s4i+mFS2skOf/YbILupWdfugYUGtcIGtkhF2HsgnL3eXoz5QeYqxAA==" />
+                <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT12111-11431-arm64.delta" sparkle:deltaFrom="11431" length="20929562" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="979904" sparkle:deltaFromSparkleLocales="de,ar,el,ja,fa,uk,zh_CN" sparkle:edSignature="JTOdtjHplwxGFHbBsGXP+SMaWobtsn5kwOC/+FAe63hijpWS2fMcYhgPyVZV/H9qSh2to3rhNlPh7ZjwAhKACQ==" />
+                <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT12111-10954-arm64.delta" sparkle:deltaFrom="10954" length="146183974" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="979904" sparkle:deltaFromSparkleLocales="de,ar,el,ja,fa,uk,zh_CN" sparkle:edSignature="yKkoX7kLTwzSoz6lL+kR21/gd98EutocaW1OfULxvu1hq7wXZo/TaZnAHDHrUHS/ySTiTeYsSs8zBwrpDyxPDQ==" />
+                <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT12111-10789-arm64.delta" sparkle:deltaFrom="10789" length="146107978" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="979904" sparkle:deltaFromSparkleLocales="de,ar,el,ja,fa,uk,zh_CN" sparkle:edSignature="9AB15Mqp9GnhVT0GFZNV2fRQSt918CWbhXnH9uo3qMMjkdkoYgjVLDK+duR90uX9Rf76/S+u2BPXKlrZIFoxAw==" />
+                <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT12111-10640-arm64.delta" sparkle:deltaFrom="10640" length="146175846" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="979904" sparkle:deltaFromSparkleLocales="de,ar,el,ja,fa,uk,zh_CN" sparkle:edSignature="YiBdvCd9psR8dVIYM12dpiGAMt6iJB1kdTztBqqdAg73JMM0Hqmwc86Fhvce/2mKplP1z5Hfcc5DNW3jfXBgDg==" />
+            </sparkle:deltas>
+        </item>
+        <item>
+            <title>26.924.22138</title>
+            <pubDate>Sat, 26 Sep 2026 07:14:31 +0000</pubDate>
+            <sparkle:version>11645</sparkle:version>
+            <sparkle:shortVersionString>26.924.22138</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT-darwin-arm64-26.924.22138.zip" length="653348759" type="application/octet-stream" sparkle:edSignature="2aBRQyUSMygdAXKBkd86MP3C81Cz6WEIcUhcPBfd5Ow9Jsnw0p1wn3/FwxiCh+ZcRyED3PO1sXKUlUdDylr5Bw==" />
+            <sparkle:deltas>
+                <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT11645-11431-arm64.delta" sparkle:deltaFrom="11431" length="20592338" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="979904" sparkle:deltaFromSparkleLocales="de,ar,el,ja,fa,uk,zh_CN" sparkle:edSignature="gl0uViwwOC0yaFJbKeU10Gxlnj9j77q/xSWTDpmInpzNsAJLHO9Ca+jSRFSTGuyLV3S/FEwqDXL8cwXcNotODg==" />
+                <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT11645-10954-arm64.delta" sparkle:deltaFrom="10954" length="146063722" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="979904" sparkle:deltaFromSparkleLocales="de,ar,el,ja,fa,uk,zh_CN" sparkle:edSignature="cuilj9/Tndl8Hno1pMdsKeN7QbAUkihBVs+GXwqBVgHB4pK4g9wEVetHL1UQjOuX9IFOMDP+YI3Uze/P7vjFBw==" />
+                <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT11645-10789-arm64.delta" sparkle:deltaFrom="10789" length="146053298" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="979904" sparkle:deltaFromSparkleLocales="de,ar,el,ja,fa,uk,zh_CN" sparkle:edSignature="z4ltrTtdWQ/PfDPl/xoghXNsbZni2BgR9dFTRuhCG0wqOemZaRKXlnz62pRlj11ucb/zptSBLOgvufxxCOh2Dw==" />
+                <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT11645-10640-arm64.delta" sparkle:deltaFrom="10640" length="146197758" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="979904" sparkle:deltaFromSparkleLocales="de,ar,el,ja,fa,uk,zh_CN" sparkle:edSignature="awbCGNMK54bX/Yfj7Q9Z4IDQPIikrdE0ydFI6hFLY/mJ8r6uioviKJ0MgLw7MQttw6uh6euNny6W7qA4gY2kAg==" />
+                <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT11645-10492-arm64.delta" sparkle:deltaFrom="10492" length="146126046" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="979904" sparkle:deltaFromSparkleLocales="de,ar,el,ja,fa,uk,zh_CN" sparkle:edSignature="MQC1zHdG+9+imvetp24vQgul+/WPLH1DRHzPWqxOZow+cpieJx+Z2usy7g9fAk/INab4Xz7BT6mBUlnEdN4MBw==" />
+            </sparkle:deltas>
+        </item>
+        <item>
+            <title>26.924.20706</title>
+            <pubDate>Fri, 25 Sep 2026 18:11:11 +0000</pubDate>
+            <sparkle:version>11431</sparkle:version>
+            <sparkle:shortVersionString>26.924.20706</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT-darwin-arm64-26.924.20706.zip" length="653378784" type="application/octet-stream" sparkle:edSignature="NqodF57D0H/AKKVvUmWYaUsbRUGMXaOXLaW7LuQrCfISTrF9AHJmvWUkFEPNlCtBsSN+XimQU+ATfKZkprb1DQ==" />
+            <sparkle:deltas>
+                <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT11431-10954-arm64.delta" sparkle:deltaFrom="10954" length="146086678" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="979904" sparkle:deltaFromSparkleLocales="de,ar,el,ja,fa,uk,zh_CN" sparkle:edSignature="J0vJWUyZDWIG7JspNnavw2fvNhvlYuFlnt2ubcTidn6FcgU01CiY0E7lczcY5uWasaGjknuI0mU6LAlJqGKtAA==" />
+                <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT11431-10789-arm64.delta" sparkle:deltaFrom="10789" length="146015974" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="979904" sparkle:deltaFromSparkleLocales="de,ar,el,ja,fa,uk,zh_CN" sparkle:edSignature="h2unrpqeoge4ONvKG6CpPYmfdv50+//bJyr7yInB9ozs8PkE6XGURL/C9PDNuGMx+ZnEL7UvXZO5ngue91wTAQ==" />
+                <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT11431-10640-arm64.delta" sparkle:deltaFrom="10640" length="146103518" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="979904" sparkle:deltaFromSparkleLocales="de,ar,el,ja,fa,uk,zh_CN" sparkle:edSignature="kztWfp+qJXIXNZxbBieTnDw3+H/ZZPANvHuFbmValvIAjI1M4ZOLywx8OhKoQUG/Lj/PyWvoFsXMwqQ+5U89AA==" />
+                <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT11431-10492-arm64.delta" sparkle:deltaFrom="10492" length="146100750" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="979904" sparkle:deltaFromSparkleLocales="de,ar,el,ja,fa,uk,zh_CN" sparkle:edSignature="w2iYec+hTRCr979PjjaP6NdDnNwupM7wkqn9nA61k47t5q5oT7Q0EO5u7gUWN/QXpZt4vel3yMSRKBicyfu+Bg==" />
+                <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT11431-9922-arm64.delta" sparkle:deltaFrom="9922" length="150438086" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="979904" sparkle:deltaFromSparkleLocales="de,ar,el,ja,fa,uk,zh_CN" sparkle:edSignature="WcooXfBClqvcPLsK/ttIf6P4VT1BLS9SNmSZjbHir0NjDJk/COfCR3dq5tiw8JgRR0Zh11IAAGjJ9xckzYAgBw==" />
+            </sparkle:deltas>
+        </item>
+        <item>
+            <title>26.917.71314</title>
+            <pubDate>Wed, 23 Sep 2026 23:37:53 +0000</pubDate>
+            <sparkle:version>10954</sparkle:version>
+            <sparkle:shortVersionString>26.917.71314</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT-darwin-arm64-26.917.71314.zip" length="599957253" type="application/octet-stream" sparkle:edSignature="P6uvxNj2I/HaujpMdnhD7ZjM7EYPjipFX0UWDA5PgVsOBHIu6Wo0ON2uXABgL+NK0ycRZfjCddQFumbITcekBg==" />
+            <sparkle:deltas>
+                <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT10954-10789-arm64.delta" sparkle:deltaFrom="10789" length="17120658" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="979904" sparkle:deltaFromSparkleLocales="de,ar,el,ja,fa,uk,zh_CN" sparkle:edSignature="3OW9hwi1jnuNZShyk7yCdbejrEcn3dl3dWDtCFa/Qgt8fq/oAxArd3WP3MVScHbVAvlRxquHykWEtSnBZ4z+AQ==" />
+                <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT10954-10640-arm64.delta" sparkle:deltaFrom="10640" length="21160130" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="979904" sparkle:deltaFromSparkleLocales="de,ar,el,ja,fa,uk,zh_CN" sparkle:edSignature="wE9eUZBC81rH2HDTbIV8f8tCfj8y/0vKAfkL3hKqCNJaAKMq6Z5wynz4Swh9RWvIbqg3+G8aBjOTxSd/11yCCA==" />
+                <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT10954-10492-arm64.delta" sparkle:deltaFrom="10492" length="21150966" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="979904" sparkle:deltaFromSparkleLocales="de,ar,el,ja,fa,uk,zh_CN" sparkle:edSignature="Ub4JaXtsyEtY7exIQEx/qWm1JCYAZgotabvHlX69EAFTEiBi7Pn4Qr9hqwJVWBpJAUUd4tM7sUWMVu6o0xVMCw==" />
+                <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT10954-9922-arm64.delta" sparkle:deltaFrom="9922" length="60800762" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="979904" sparkle:deltaFromSparkleLocales="de,ar,el,ja,fa,uk,zh_CN" sparkle:edSignature="igTZcuB/EKyjFsYGD7uUKNEeKWK3zekPo2rNKY2NH7osrdZQu8HqrbrzslnxlLOn9OkMx5NAVopN6Q2HZBmLDg==" />
+                <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT10954-9771-arm64.delta" sparkle:deltaFrom="9771" length="60647074" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="979904" sparkle:deltaFromSparkleLocales="de,ar,el,ja,fa,uk,zh_CN" sparkle:edSignature="+QR+PK/RE+i3zappmz2Eq9LbYtYA4FRKFOMEni5+zn0jFofVaQ3bpwEkwfurY+waZOOmlDrHbUma8HGVtawUDA==" />
+            </sparkle:deltas>
+        </item>
+        <item>
+            <title>26.917.62051</title>
+            <pubDate>Wed, 23 Sep 2026 07:36:22 +0000</pubDate>
+            <sparkle:version>10789</sparkle:version>
+            <sparkle:shortVersionString>26.917.62051</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT-darwin-arm64-26.917.62051.zip" length="599953541" type="application/octet-stream" sparkle:edSignature="ckjddq94H+Ee5w/331iFmL+Jm8CA/s3FflD1v5U3L3pg14Zf1V8F0VMGyuwp9gvEC7ap16GdAFlGBcB8PXr2CA==" />
+            <sparkle:deltas>
+                <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT10789-10640-arm64.delta" sparkle:deltaFrom="10640" length="21471122" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="979904" sparkle:deltaFromSparkleLocales="de,ar,el,ja,fa,uk,zh_CN" sparkle:edSignature="l3LnF65Kk+t7RL7bJ7Uc6uMpaImUt+vFnCh+2DzJjgTGCXArh3vW4p9ZLRCrwtMaSWi6kiDxxozg2/DeIGN7DQ==" />
+                <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT10789-10492-arm64.delta" sparkle:deltaFrom="10492" length="21463626" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="979904" sparkle:deltaFromSparkleLocales="de,ar,el,ja,fa,uk,zh_CN" sparkle:edSignature="RLeezXe9ZnYnFxTVBgfAbXVU4r+H0DfKpxCGMPUcA82WX7mmuiuvfxKFbcn4XFn/YGAogKNu0IJC0cwNORn+Bg==" />
+                <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT10789-9922-arm64.delta" sparkle:deltaFrom="9922" length="60687634" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="979904" sparkle:deltaFromSparkleLocales="de,ar,el,ja,fa,uk,zh_CN" sparkle:edSignature="OFhNShZOXjE4LXtPOg2dKGlu9+KQSE8RcsmTNE3CUgNMlnTQOCB97yAPRF6oDib7PHKQRYBTw4RrhTLTVubbBg==" />
+                <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT10789-9771-arm64.delta" sparkle:deltaFrom="9771" length="60722790" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="979904" sparkle:deltaFromSparkleLocales="de,ar,el,ja,fa,uk,zh_CN" sparkle:edSignature="Z7PD/j4vDstxgQ3q+RrAtp6XusPPqCWD4COY9sLfUt94XPUYtFpXyR3lIfCOjYdrLtr9m7dUSJrFZwRC6ECTBw==" />
+                <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT10789-9647-arm64.delta" sparkle:deltaFrom="9647" length="89778138" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="979904" sparkle:deltaFromSparkleLocales="de,ar,el,ja,fa,uk,zh_CN" sparkle:edSignature="DLqXDmCY16TSP/EcCb2PCPmFBvBgSomJWmy4rGhPehQH+OljhXCi5/3qbJGlcIZJbxfzvMMX8vr2hoNuO7L4Aw==" />
+            </sparkle:deltas>
+        </item>
+        <item>
+            <title>26.803.81509</title>
+            <pubDate>Tue, 11 Aug 2026 00:24:15 +0000</pubDate>
+            <sparkle:version>6415</sparkle:version>
+            <sparkle:shortVersionString>26.803.81509</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT-darwin-arm64-26.803.81509.zip" length="511204898" type="application/octet-stream" sparkle:edSignature="27qyfE5zIgnXP17lyMxUbv4S3+NNJaSHpnEwyVv4BM2EA/4VBSykrXHkR0cFxbOiavls5L0dSP0iz1FV+YJaDQ==" />
+            <sparkle:deltas>
+                <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT6415-6396-arm64.delta" sparkle:deltaFrom="6396" length="15127954" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="979904" sparkle:deltaFromSparkleLocales="de,ar,el,ja,fa,uk,zh_CN" sparkle:edSignature="qOOcgaDFPpQ2NTqIyBU/+B422Ma/4sHbKR5MvYMAiLHtSlxo19QzfTrSOKxyGq/8LGNB72WyBmZZpqRv8bKgDg==" />
+            </sparkle:deltas>
+        </item>
+        <item>
+            <title>26.803.61601</title>
+            <pubDate>Mon, 10 Aug 2026 18:19:35 +0000</pubDate>
+            <sparkle:version>6396</sparkle:version>
+            <sparkle:shortVersionString>26.803.61601</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT-darwin-arm64-26.803.61601.zip" length="511227376" type="application/octet-stream" sparkle:edSignature="8so8Zs4i+cl/vEspqqnve/gadowsBfGA49vSl703t4Z2VrXWs4lV7ASLzxktdIcttcGQ/PZvMERRP6K5w6+QBw==" />
+            <sparkle:deltas>
+                <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT6396-6321-arm64.delta" sparkle:deltaFrom="6321" length="3567190" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="979904" sparkle:deltaFromSparkleLocales="de,ar,el,ja,fa,uk,zh_CN" sparkle:edSignature="tqHCJaWUNzA4danamI1PcxFKKfWEtCdWa7YGlpeT5UnzFFE38BW4S+WKZovqtYU4ozif3suSADJaQai2IpYkAA==" />
+                <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT6396-6234-arm64.delta" sparkle:deltaFrom="6234" length="57917958" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="979904" sparkle:deltaFromSparkleLocales="de,ar,el,ja,fa,uk,zh_CN" sparkle:edSignature="LXSZcvn5rRHy08po8KsqfTdMusBxX0vRQB/BB5BuLvf0SyDYLoXkCi6vk1nfYCxNz5Z/JYivHyqEdEoTgXC3BA==" />
+                <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT6396-6119-arm64.delta" sparkle:deltaFrom="6119" length="102931758" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="979904" sparkle:deltaFromSparkleLocales="de,ar,el,ja,fa,uk,zh_CN" sparkle:edSignature="2D9HX27e08OwSixf3+g7+IRyQvO3KUtm+JgP691zkOyd1zVMHezSjZJeukrFLmrt8jwdSCW1glmc1aCSEHNiCA==" />
+                <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT6396-6067-arm64.delta" sparkle:deltaFrom="6067" length="102932814" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="979904" sparkle:deltaFromSparkleLocales="de,ar,el,ja,fa,uk,zh_CN" sparkle:edSignature="AqExls0cIqjA0kH0t2oOUvVHttHgFv1mS+SHsFLjhowNRErS4lRGCQ8+BcPO6RWtrxSlmpDUvywgcFsGs8l2AA==" />
+                <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT6396-5973-arm64.delta" sparkle:deltaFrom="5973" length="112347134" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="979904" sparkle:deltaFromSparkleLocales="de,ar,el,ja,fa,uk,zh_CN" sparkle:edSignature="5rWWgplscBjoc+10cNzLFRQcCh3XyfVk3dVlCavYxhHyl1f7OwW03yvft+Epyw2Mb59FQfFLrf4a6gQQgYclAQ==" />
+            </sparkle:deltas>
+        </item>
+        <item>
+            <title>26.803.41515</title>
+            <pubDate>Fri, 07 Aug 2026 01:22:53 +0000</pubDate>
+            <sparkle:version>6321</sparkle:version>
+            <sparkle:shortVersionString>26.803.41515</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT-darwin-arm64-26.803.41515.zip" length="551752702" type="application/octet-stream" sparkle:edSignature="7t4lf9UpY3BdSrm6bllbHK20pHnc78JGU+vXFSFeTotyHp35Av6/hrwEXdAhsSpwc0jIKzA6nUkQ1IRrMhywAA==" />
+            <sparkle:deltas>
+                <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT6321-6234-arm64.delta" sparkle:deltaFrom="6234" length="55324374" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="979904" sparkle:deltaFromSparkleLocales="de,ar,el,ja,fa,uk,zh_CN" sparkle:edSignature="jm5IwGHUe2lA3IcOMCYV8bL2ONE959s2F+KRCmD2hzlmHZcFYUaliZE2UlsT4AHqmQGu9FULACKXGgHkhXolAg==" />
+                <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT6321-6119-arm64.delta" sparkle:deltaFrom="6119" length="100363694" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="979904" sparkle:deltaFromSparkleLocales="de,ar,el,ja,fa,uk,zh_CN" sparkle:edSignature="AgljkIlvJsjK37S6UgYav6LFtLpkMxXJuFNcA8K+Vd9MsTaXRBjk8pPhdwpUI4Fp5arZzRfZI7U4nc3pkOVdDg==" />
+                <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT6321-6067-arm64.delta" sparkle:deltaFrom="6067" length="100316370" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="979904" sparkle:deltaFromSparkleLocales="de,ar,el,ja,fa,uk,zh_CN" sparkle:edSignature="uf/8O0k2aTjd0/7ZXZWb2UF1euKBu04GnA5vXcCTpi9L7AItBpcXCJB5W5YkWh26SzIZw1z4j87AODVvgORkBw==" />
+                <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT6321-5973-arm64.delta" sparkle:deltaFrom="5973" length="114101502" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="979904" sparkle:deltaFromSparkleLocales="de,ar,el,ja,fa,uk,zh_CN" sparkle:edSignature="71zn56YFbS0eiTIifsYwS7DskoAwkqStTIijTbfyTyRUofF7SrlboSa+zq8PnLvx/dZ5S9exCdiDYHJI6kpRDw==" />
+            </sparkle:deltas>
+        </item>
+        <item>
+            <title>26.730.61639</title>
+            <pubDate>Wed, 05 Aug 2026 03:05:59 +0000</pubDate>
+            <sparkle:version>6234</sparkle:version>
+            <sparkle:shortVersionString>26.730.61639</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT-darwin-arm64-26.730.61639.zip" length="568041035" type="application/octet-stream" sparkle:edSignature="TGvlkVnWypDKnvA2lScyC5G6vJtylvZ230zsCigiACWL0B3vYoc7mby13og9SAbR7Q57Pu1OUe8g8TZyyanTDQ==" />
+            <sparkle:deltas>
+                <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT6234-6223-arm64.delta" sparkle:deltaFrom="6223" length="908278" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="979904" sparkle:deltaFromSparkleLocales="de,ar,el,ja,fa,uk,zh_CN" sparkle:edSignature="VBKf6EutCa5Wq6wy5fsaMStgcgWORGwo11sJIn+8DuqYA6430xxHYrYLrzzBW0zi3BmU6p8Eg2vk3B11s/2VBA==" />
+                <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT6234-6119-arm64.delta" sparkle:deltaFrom="6119" length="96275962" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="979904" sparkle:deltaFromSparkleLocales="de,ar,el,ja,fa,uk,zh_CN" sparkle:edSignature="6OCJdGmjS2WiWAygLL1TPHStu6fhuqgFWX4kuSbjN9YhunCkNzi9BK4RRFabjg0CvLhpNBpSKJKpNAiX8OZ9Bw==" />
+                <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT6234-6067-arm64.delta" sparkle:deltaFrom="6067" length="96310758" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="979904" sparkle:deltaFromSparkleLocales="de,ar,el,ja,fa,uk,zh_CN" sparkle:edSignature="9775Gxn4gMswxgnQd5HXQMWx9i4AVpHiBzFfWg766CsnaAQxjSmyuzJfMC6aKcxnGOeDabyd9IBiMTTnqr3pDg==" />
+                <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT6234-5973-arm64.delta" sparkle:deltaFrom="5973" length="112419694" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="979904" sparkle:deltaFromSparkleLocales="de,ar,el,ja,fa,uk,zh_CN" sparkle:edSignature="hZZjMXzKZDSA2kIgVKpoYswcYvi+qeiPtPTUtTfN3mR6hsIZdj96iax67+yYhWvPcY8Qfk/i3ODtt0hcDle6CQ==" />
+                <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT6234-5848-arm64.delta" sparkle:deltaFrom="5848" length="112438566" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="979904" sparkle:deltaFromSparkleLocales="de,ar,el,ja,fa,uk,zh_CN" sparkle:edSignature="kVi8k/h64ssQtyH16l+PfeErMeN+nBhtuXJx9R6XArNoxxMSx8guuGcHNp11NsyXMpKhTkgSX0ToF+EepKV4Cw==" />
+            </sparkle:deltas>
+        </item>
+        <item>
+            <title>26.727.51351</title>
+            <pubDate>Fri, 31 Jul 2026 23:32:19 +0000</pubDate>
+            <sparkle:version>6119</sparkle:version>
+            <sparkle:shortVersionString>26.727.51351</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT-darwin-arm64-26.727.51351.zip" length="559285243" type="application/octet-stream" sparkle:edSignature="zr53C9C0+AT9bRA1PDo53HRd5hxYRR34kZlb0PLvn92iEJwqdGMXBvLBhMAqH6d0E5drIDYl+OuPASQR4AZvBQ==" />
+            <sparkle:deltas>
+                <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT6119-6067-arm64.delta" sparkle:deltaFrom="6067" length="862082" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="979904" sparkle:deltaFromSparkleLocales="de,ar,el,ja,fa,uk,zh_CN" sparkle:edSignature="fjz6F6RIApFkiYXl/XkiFk3d1NnbaV0PwggCPPhp5OwvS1bJmftBFrsarlLJsAOCpf3543tN5ihD/deHcDQ8Dw==" />
+                <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT6119-5973-arm64.delta" sparkle:deltaFrom="5973" length="70596882" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="979904" sparkle:deltaFromSparkleLocales="de,ar,el,ja,fa,uk,zh_CN" sparkle:edSignature="7FbcAMZNBvPVIHxnAQ2qcatNOcYjnqhqtPCPhChLV6TF5WtaXHXAdkNygjTcC94rnGxqROYXmtICJLlORNaNDw==" />
+                <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT6119-5848-arm64.delta" sparkle:deltaFrom="5848" length="70617470" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="979904" sparkle:deltaFromSparkleLocales="de,ar,el,ja,fa,uk,zh_CN" sparkle:edSignature="hP4aEXORbAL9gHORR3d5+6Qn1O8n9bYJEDxIAzI5DY0/55EuM4GlkUuRbHkyeulOOSIumOtjHj5vGE69onRgBA==" />
+                <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT6119-5828-arm64.delta" sparkle:deltaFrom="5828" length="70654666" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="979904" sparkle:deltaFromSparkleLocales="de,ar,el,ja,fa,uk,zh_CN" sparkle:edSignature="phXd6deEutehwzm5znpnbeipO80jYHCXLOqXqeFWUCTsFppj/Wt0cdBNhGSjquSAQGFiQVK7laV9VRxAU889CA==" />
+                <enclosure url="https://persistent.oaistatic.com/codex-app-prod/ChatGPT6119-5813-arm64.delta" sparkle:deltaFrom="5813" length="70030678" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="979904" sparkle:deltaFromSparkleLocales="de,ar,el,ja,fa,uk,zh_CN" sparkle:edSignature="fsDtQUwa1ipbOfpgGJHlgOk/aKgWM2I7jIYKvAKzBIM+vz0SlGiEsbfsgOoxMxYLm+KKlf/HohrXanXBifSfDQ==" />
+            </sparkle:deltas>
+        </item>
+    </channel>
+</rss>

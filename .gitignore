@@ -1,0 +1,43 @@
+.build/
+.DS_Store
+xcuserdata/
+*.xcuserstate
+.swiftpm/
+DerivedData/
+*.xcarchive/
+*.app/
+*.dmg
+*.pkg
+*.scpt
+
+# Local Cloudflare state and credentials.
+.wrangler/
+node_modules/
+.env
+.env.*
+!.env.example
+*.p8
+*.p12
+*.mobileprovision
+*.provisionprofile
+
+# Account data and runtime records are never project assets.
+_claude_launcher/
+
+# Local screenshots and logs may show live accounts; never commit them.
+artifacts/
+
+# PT runtime data is not source.
+_pt/
+_pt_launcher/
+_codex_launcher/
+
+# Private submission records and archived project materials.
+/Release/*
+!/Release/README.md
+!/Release/ExportOptions-DeveloperID.plist
+!/Release/ExportOptions.plist
+!/Release/UploadOptions.plist
+!/Release/notes/
+/docs/legacy/
+/Tools/Research/
