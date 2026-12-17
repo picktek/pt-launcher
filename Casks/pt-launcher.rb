@@ -1,6 +1,6 @@
 cask "pt-launcher" do
-  version "1.0,10"
-  sha256 "486fcaa0297a99c97d54d74245601d14cab2e19469203a3dae0a641a16f174ed"
+  version "1.1,11"
+  sha256 "f65a434e225ce65b1fc7ea391ee06fbb1229cec8c5827bc493c39a3a03848fa4"
 
   url "https://github.com/picktek/pt-launcher/releases/download/v#{version.csv.first}-build#{version.csv.second}/PT-Launcher-#{version.csv.first}-#{version.csv.second}.zip"
   name "PT Launcher"
