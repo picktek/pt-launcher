@@ -316,6 +316,7 @@ struct PTFlowLayout<Content: View>: View {
 
 struct PTSettingsView: View {
     @AppStorage("automaticallyDownloadUpdates") private var automaticallyDownloadUpdates = true
+    @AppStorage(ClaudeUpdateChannel.defaultsKey) private var claudeChannel: ClaudeUpdateChannel = .stable
     @ObservedObject var session: PTSession
     @AppStorage("appearance") private var appearance: LauncherAppearance = .system
     @Environment(\.dismiss) private var dismiss
@@ -377,6 +378,19 @@ struct PTSettingsView: View {
                 Spacer()
             }
             Toggle("Download updates automatically", isOn: $automaticallyDownloadUpdates).font(.system(size: 11)).toggleStyle(.switch)
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Text("Claude channel").font(.system(size: 11))
+                    Spacer()
+                    Picker("Claude channel", selection: $claudeChannel) {
+                        ForEach(ClaudeUpdateChannel.allCases) { Text($0.title).tag($0) }
+                    }.labelsHidden().pickerStyle(.segmented).fixedSize()
+                    .disabled(session.claude.desktop.phase == .installing)
+                }
+                Text("\(claudeChannel.detail) Switching back to Stable keeps newer copies until Stable catches up. Codex has one public channel.")
+                    .font(.system(size: 10)).foregroundStyle(Palette.dim).fixedSize(horizontal: false, vertical: true)
+            }
+            .onChange(of: claudeChannel) { Task { await session.claudeChannelChanged() } }
             VStack(alignment: .leading, spacing: 10) {
                 HStack { Button("Claude updates") { session.claude.sheet = .desktop }.buttonStyle(LauncherButton()); Button("Codex updates") { session.codex.sheet = .updates }.buttonStyle(LauncherButton()) }
                 if session.claude.hasLibraryApps || session.codex.hasLibraryApps {

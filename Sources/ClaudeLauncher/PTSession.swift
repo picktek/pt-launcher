@@ -227,6 +227,12 @@ enum PTSheet: Identifiable {
             do { try await Task.sleep(for: .seconds(60)) } catch { return }
         }
     }
+    /// Switches Claude's release channel and prepares the new channel's update.
+    func claudeChannelChanged() async {
+        guard !isPreview else { return }
+        await claude.desktop.channelChanged()
+        if automaticallyDownloadUpdates { claude.downloadClaudeAutomatically() }
+    }
     func checkUpdatesAutomatically() async {
         guard !isPreview, !checkingUpdates, !changingProfiles else { return }
         checkingUpdates = true

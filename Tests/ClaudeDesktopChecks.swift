@@ -83,6 +83,46 @@ struct ClaudeDesktopChecks {
         precondition(!DesktopRelease.allowed(URL(string: "https://downloads.claude.ai:8443/file")!))
         print("PASS: release feed binds the version to an official macOS download and rejects host/path/version substitutions")
 
+        let daily = "https://downloads.claude.ai/releases-latest/darwin/universal/2.9939.4/Claude-official.zip"
+        let latest = try DesktopRelease.parse(feed(daily), channel: .latest)
+        precondition(latest.version == "2.9939.4" && latest.channel == .latest && latest.imageURL.absoluteString == daily)
+        // Each feed is bound to its own folder: neither channel accepts the other's files.
+        for (data, channel) in try [(feed(official), ClaudeUpdateChannel.latest), (feed(daily), .stable),
+                                    (feed(daily.replacingOccurrences(of: "releases-latest", with: "releases-other")), .latest),
+                                    (feed(daily.replacingOccurrences(of: "/2.9939.4/", with: "/2.0.0/")), .latest)] {
+            do { _ = try DesktopRelease.parse(data, channel: channel); fatalError("Cross-channel release accepted") } catch {}
+        }
+        precondition(ClaudeUpdateChannel.stable.feedURL == DesktopRelease.feedURL)
+        precondition(ClaudeUpdateChannel.latest.feedURL.absoluteString == "https://downloads.claude.ai/releases-latest/darwin/universal/RELEASES.json")
+        print("PASS: Latest channel binds its daily archive and rejects Stable or foreign paths")
+
+        let archiveRoot = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: archiveRoot, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: archiveRoot) }
+        func archive(_ name: String, app: String, version: String) throws -> URL {
+            let stage = archiveRoot.appendingPathComponent("stage-\(name)")
+            let bundle = stage.appendingPathComponent(app).appendingPathComponent("Contents")
+            try FileManager.default.createDirectory(at: bundle.appendingPathComponent("MacOS"), withIntermediateDirectories: true)
+            try PropertyListSerialization.data(fromPropertyList: ["CFBundleIdentifier": "com.anthropic.claudefordesktop", "CFBundleShortVersionString": version, "CFBundleExecutable": "Claude"], format: .xml, options: 0)
+                .write(to: bundle.appendingPathComponent("Info.plist"))
+            FileManager.default.createFile(atPath: bundle.appendingPathComponent("MacOS/Claude").path, contents: Data(), attributes: [.posixPermissions: 0o755])
+            let folder = archiveRoot.appendingPathComponent(name)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            let zip = folder.appendingPathComponent("Claude-\(version).zip")
+            let ditto = Process(); ditto.executableURL = URL(fileURLWithPath: "/usr/bin/ditto")
+            ditto.arguments = ["-ck", "--keepParent", stage.appendingPathComponent(app).path, zip.path]
+            try ditto.run(); ditto.waitUntilExit(); precondition(ditto.terminationStatus == 0)
+            return zip
+        }
+        let good = try archive("good", app: "Claude.app", version: "2.9939.4")
+        let prepared = try await DesktopArchive.unpack(good, version: "2.9939.4")
+        precondition(prepared == good.deletingLastPathComponent().appendingPathComponent("Prepared/Claude.app") && InstalledDesktop.read(prepared)?.version == "2.9939.4")
+        for (zip, version) in try [(archive("other", app: "Other.app", version: "2.9939.4"), "2.9939.4"), (good, "2.9940.0")] {
+            do { _ = try await DesktopArchive.unpack(zip, version: version); fatalError("Unexpected archive accepted") } catch {}
+            precondition(!FileManager.default.fileExists(atPath: zip.deletingLastPathComponent().appendingPathComponent("Prepared").path))
+        }
+        print("PASS: Latest archives unpack only a single Claude.app of the expected version")
+
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
@@ -182,6 +222,9 @@ struct ClaudeDesktopChecks {
             defer { session.invalidateAndCancel() }
             let (data, _) = try await session.data(from: DesktopRelease.feedURL)
             let official = try DesktopRelease.parse(data)
+            let (dailyData, _) = try await session.data(from: ClaudeUpdateChannel.latest.feedURL)
+            let daily = try DesktopRelease.parse(dailyData, channel: .latest)
+            print("PASS: official feeds parse · Stable \(official.version) · Latest \(daily.version)")
             let image = downloads.appendingPathComponent("Claude-\(official.version).dmg")
             try await DesktopFileDownload.fetch(official, to: image) { _ in }
             let digest = try await DesktopImageDigest.hash(image)

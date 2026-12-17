@@ -16,10 +16,29 @@ struct DesktopVersion: Comparable, Equatable {
     static func < (lhs: Self, rhs: Self) -> Bool { lhs.components.lexicographicallyPrecedes(rhs.components) }
 }
 
+/// Claude's public desktop release channels, as Claude's own updater names them.
+/// Stable is Claude's default; Latest gets daily builds. Both feeds are static
+/// files on downloads.claude.ai, so checking one sends no device identifier.
+enum ClaudeUpdateChannel: String, CaseIterable, Identifiable {
+    case stable, latest
+    static let defaultsKey = "claudeUpdateChannel"
+    static var current: Self { UserDefaults.standard.string(forKey: defaultsKey).flatMap(Self.init(rawValue:)) ?? .stable }
+    var id: String { rawValue }
+    var title: String { self == .stable ? "Stable" : "Latest" }
+    var detail: String { self == .stable ? "Claude’s default release." : "Daily builds, before they reach Stable." }
+    /// First path component of this channel's files on downloads.claude.ai.
+    var folder: String { self == .stable ? "releases" : "releases-latest" }
+    var feedURL: URL { URL(string: "https://downloads.claude.ai/\(folder)/darwin/universal/RELEASES.json")! }
+    /// Stable publishes a disk image beside each update archive; Latest publishes only the archive.
+    var packageExtension: String { self == .stable ? "dmg" : "zip" }
+}
+
 struct DesktopRelease: Equatable {
     let version: String
+    /// The package PT downloads: a disk image on Stable, an update archive on Latest.
     let imageURL: URL
-    static let feedURL = URL(string: "https://downloads.claude.ai/releases/darwin/universal/RELEASES.json")!
+    var channel: ClaudeUpdateChannel = .stable
+    static var feedURL: URL { ClaudeUpdateChannel.stable.feedURL }
     static let downloadURL = URL(string: "https://api.anthropic.com/api/desktop/darwin/universal/dmg/latest/redirect")!
     static let helpURL = URL(string: "https://support.claude.com/en/articles/12611117-deploy-claude-desktop-for-macos")!
 
@@ -27,14 +46,16 @@ struct DesktopRelease: Equatable {
         url.scheme == "https" && url.user == nil && url.password == nil && (url.port == nil || url.port == 443)
             && ["downloads.claude.ai", "api.anthropic.com"].contains(url.host?.lowercased() ?? "")
     }
-    static func imageVersion(_ url: URL) -> String? {
+    /// The version named by an official package URL of `channel`, or nil.
+    static func packageVersion(_ url: URL, channel: ClaudeUpdateChannel) -> String? {
         let parts = url.pathComponents
         guard allowed(url), url.host == "downloads.claude.ai", parts.count == 6,
-              Array(parts[1...3]) == ["releases", "darwin", "universal"],
-              DesktopVersion(parts[4]) != nil, parts[5].hasPrefix("Claude-"), parts[5].hasSuffix(".dmg") else { return nil }
+              Array(parts[1...3]) == [channel.folder, "darwin", "universal"],
+              DesktopVersion(parts[4]) != nil, parts[5].hasPrefix("Claude-"), parts[5].hasSuffix("." + channel.packageExtension) else { return nil }
         return parts[4]
     }
-    static func parse(_ data: Data) throws -> Self {
+    static func imageVersion(_ url: URL) -> String? { packageVersion(url, channel: .stable) }
+    static func parse(_ data: Data, channel: ClaudeUpdateChannel = .stable) throws -> Self {
         struct Feed: Decodable {
             struct Entry: Decodable {
                 struct Update: Decodable { let version: String; let url: URL }
@@ -48,9 +69,9 @@ struct DesktopRelease: Equatable {
               allowed(entry.updateTo.url), entry.updateTo.url.pathExtension == "zip" else {
             throw LauncherError(message: "Claude’s latest version could not be confirmed. Try again or open the official download page.")
         }
-        let image = entry.updateTo.url.deletingPathExtension().appendingPathExtension("dmg")
-        guard imageVersion(image) == feed.currentRelease else { throw LauncherError(message: "Claude’s download information was not recognized.") }
-        return Self(version: feed.currentRelease, imageURL: image)
+        let package = entry.updateTo.url.deletingPathExtension().appendingPathExtension(channel.packageExtension)
+        guard packageVersion(package, channel: channel) == feed.currentRelease else { throw LauncherError(message: "Claude’s download information was not recognized.") }
+        return Self(version: feed.currentRelease, imageURL: package, channel: channel)
     }
 }
 
@@ -127,6 +148,55 @@ struct InstalledDesktop: Equatable {
     }
 }
 
+/// Unpacks a Latest-channel update archive beside it as `Prepared/Claude.app`,
+/// the same layout the disk-image inspection produces.
+enum DesktopArchive {
+    static func unpack(_ archive: URL, version: String) async throws -> URL {
+        try await Task.detached(priority: .userInitiated) {
+            let prepared = archive.deletingLastPathComponent().appendingPathComponent("Prepared", isDirectory: true)
+            do {
+                // Only one top-level Claude.app, with no absolute or parent paths.
+                let listing = try run("/usr/bin/unzip", ["-Z1", archive.path])
+                let entries = String(decoding: listing.data, as: UTF8.self).split(separator: "\n")
+                guard listing.code == 0, !entries.isEmpty,
+                      entries.allSatisfy({ $0 == "Claude.app/" || ($0.hasPrefix("Claude.app/") && !$0.split(separator: "/").contains("..")) }) else {
+                    throw LauncherError(message: "Claude’s download contains unexpected files. Nothing was installed.")
+                }
+                try? FileManager.default.removeItem(at: prepared)
+                try FileManager.default.createDirectory(at: prepared, withIntermediateDirectories: false)
+                guard try run("/usr/bin/ditto", ["-xk", archive.path, prepared.path], timeout: 300).code == 0 else {
+                    throw LauncherError(message: "Claude’s download could not be unpacked.")
+                }
+                let app = prepared.appendingPathComponent("Claude.app")
+                guard InstalledDesktop.read(app)?.version == version else {
+                    throw LauncherError(message: "Claude’s downloaded version does not match. Download it again.")
+                }
+                return app
+            } catch {
+                try? FileManager.default.removeItem(at: prepared)
+                throw error
+            }
+        }.value
+    }
+    /// Fixed executable and arguments; never a shell.
+    private static func run(_ executable: String, _ arguments: [String], timeout: Double = 60) throws -> (code: Int32, data: Data) {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: executable)
+        process.arguments = arguments
+        process.environment = ["PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "LANG": "en_US.UTF-8"]
+        let output = Pipe()
+        process.standardOutput = output
+        process.standardError = FileHandle.nullDevice
+        try process.run()
+        let timer = DispatchWorkItem { if process.isRunning { process.terminate() } }
+        DispatchQueue.global().asyncAfter(deadline: .now() + timeout, execute: timer)
+        let data = output.fileHandleForReading.readDataToEndOfFile()
+        process.waitUntilExit()
+        timer.cancel()
+        return (process.terminationStatus, data)
+    }
+}
+
 enum DesktopImageDigest {
     static func hash(_ url: URL) async throws -> String {
         try await Task.detached(priority: .userInitiated) {
@@ -177,6 +247,7 @@ private final class DesktopDownloadDelegate: NSObject, URLSessionDownloadDelegat
 /// in the system temporary directory. The delegate queue serializes writes.
 final class DesktopFileDownload: NSObject, URLSessionDataDelegate, @unchecked Sendable {
     let version: String
+    let channel: ClaudeUpdateChannel
     let file: FileHandle
     let progress: @Sendable (Double?) -> Void
     var continuation: CheckedContinuation<Void, Error>?
@@ -184,8 +255,8 @@ final class DesktopFileDownload: NSObject, URLSessionDataDelegate, @unchecked Se
     var received: Int64 = 0
     var expected: Int64 = -1
     var lastProgress = Date.distantPast
-    init(version: String, file: FileHandle, progress: @escaping @Sendable (Double?) -> Void) {
-        self.version = version; self.file = file; self.progress = progress
+    init(version: String, channel: ClaudeUpdateChannel, file: FileHandle, progress: @escaping @Sendable (Double?) -> Void) {
+        self.version = version; self.channel = channel; self.file = file; self.progress = progress
     }
     static func fetch(_ release: DesktopRelease, to target: URL, progress: @escaping @Sendable (Double?) -> Void) async throws {
         guard FileManager.default.createFile(atPath: target.path, contents: nil, attributes: [.posixPermissions: 0o600]) else {
@@ -193,7 +264,7 @@ final class DesktopFileDownload: NSObject, URLSessionDataDelegate, @unchecked Se
         }
         let file = try FileHandle(forWritingTo: target)
         defer { try? file.close() }
-        let delegate = DesktopFileDownload(version: release.version, file: file, progress: progress)
+        let delegate = DesktopFileDownload(version: release.version, channel: release.channel, file: file, progress: progress)
         let config = URLSessionConfiguration.ephemeral
         config.urlCache = nil; config.httpCookieStorage = nil
         config.timeoutIntervalForRequest = 60; config.timeoutIntervalForResource = 600
@@ -213,9 +284,9 @@ final class DesktopFileDownload: NSObject, URLSessionDataDelegate, @unchecked Se
     }
     func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse, completionHandler: @escaping (URLSession.ResponseDisposition) -> Void) {
         guard let http = response as? HTTPURLResponse, http.statusCode == 200,
-              response.url.flatMap(DesktopRelease.imageVersion) == version,
+              response.url.flatMap({ DesktopRelease.packageVersion($0, channel: channel) }) == version,
               response.expectedContentLength <= 1_500_000_000 else {
-            failure = LauncherError(message: "Claude’s official disk image could not be confirmed. Nothing was installed.")
+            failure = LauncherError(message: "Claude’s official download could not be confirmed. Nothing was installed.")
             completionHandler(.cancel); return
         }
         expected = response.expectedContentLength
@@ -316,7 +387,7 @@ final class ClaudeDesktop: ObservableObject {
     var homeHelp: String {
         if installed == nil { return "Install the official Claude app in your Launcher folder." }
         if let failure { return failure }
-        return "Checks \(installations.count + unverifiedInstallations.count) discovered Claude copies every hour; retries failures every 10 minutes while Launcher is running. Click to check now. Desktop updates do not control account-specific interface rollouts."
+        return "\(ClaudeUpdateChannel.current.title) channel. Checks \(installations.count + unverifiedInstallations.count) discovered Claude copies every hour; retries failures every 10 minutes while Launcher is running. Click to check now. Desktop updates do not control account-specific interface rollouts."
     }
     #if DESIGN_PREVIEW
     func configurePreview(installed: Bool, phase: Phase = .idle, update: Bool = false, checked: Bool = false, running: Int = 0) {
@@ -415,12 +486,13 @@ final class ClaudeDesktop: ObservableObject {
         let delegate = DesktopDownloadDelegate { _ in }
         let session = URLSession(configuration: .ephemeral, delegate: delegate, delegateQueue: nil)
         defer { session.invalidateAndCancel() }
-        var request = URLRequest(url: DesktopRelease.feedURL, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 25)
+        let channel = ClaudeUpdateChannel.current
+        var request = URLRequest(url: channel.feedURL, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 25)
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         let (data, response) = try await session.data(for: request)
         guard let http = response as? HTTPURLResponse, http.statusCode == 200,
               response.url.map(DesktopRelease.allowed) == true else { throw LauncherError(message: "Couldn’t reach Claude’s update service. Try again or use the official download page.") }
-        return try DesktopRelease.parse(data)
+        return try DesktopRelease.parse(data, channel: channel)
     }
     private func installationNeeded(version: String) throws -> Bool {
         guard let next = DesktopVersion(version) else { throw LauncherError(message: "Claude’s download version was not recognized.") }
@@ -464,22 +536,31 @@ final class ClaudeDesktop: ObservableObject {
                     phase = .idle; return
                 }
                 // A restart must not waste a verified download of this version.
-                if let recovered = await Self.recoverPrepared(version: latest.version, in: downloads) {
+                if let recovered = await Self.recoverPrepared(version: latest.version, channel: latest.channel, in: downloads) {
                     image = recovered; imageVersion = latest.version; phase = .ready
                     DownloadCache.removeStale(in: downloads, keeping: recovered.deletingLastPathComponent())
                     return
                 }
                 let folder = downloads.appendingPathComponent(UUID().uuidString, isDirectory: true)
                 try LibraryFiles.prepare(folder, in: root)
-                let target = folder.appendingPathComponent("Claude-\(latest.version).dmg")
+                let target = folder.appendingPathComponent("Claude-\(latest.version).\(latest.channel.packageExtension)")
                 destination = target
                 try await DesktopFileDownload.fetch(latest, to: target) { [weak desktop = self] value in
                     Task { @MainActor in if desktop?.phase == .downloading { desktop?.fraction = value } }
                 }
                 phase = .verifying
-                let hash = try await DesktopImageDigest.hash(target)
-                let result = try await installer.execute(["inspect", target.path, latest.version, hash])
-                guard result == "verified" else { throw LauncherError(message: "Claude’s downloaded app could not be verified.") }
+                if latest.channel.packageExtension == "dmg" {
+                    let hash = try await DesktopImageDigest.hash(target)
+                    let result = try await installer.execute(["inspect", target.path, latest.version, hash])
+                    guard result == "verified" else { throw LauncherError(message: "Claude’s downloaded app could not be verified.") }
+                } else {
+                    // Latest ships only the update archive. Unpack it here, then
+                    // give the prepared app the same full check as a disk image's copy.
+                    let prepared = try await DesktopArchive.unpack(target, version: latest.version)
+                    guard try await installer.execute(["verify-prepared", prepared.path, latest.version, "claude"]) == "verified" else {
+                        throw LauncherError(message: "Claude’s downloaded app could not be verified.")
+                    }
+                }
                 try Task.checkCancellation()
                 image = target; imageVersion = latest.version; phase = .ready
                 DownloadCache.removeStale(in: downloads, keeping: folder)
@@ -490,12 +571,12 @@ final class ClaudeDesktop: ObservableObject {
         }
     }
     /// A prepared app from an earlier run, revalidated before it is reused.
-    nonisolated static func recoverPrepared(version: String, in downloads: URL) async -> URL? {
+    nonisolated static func recoverPrepared(version: String, channel: ClaudeUpdateChannel = .stable, in downloads: URL) async -> URL? {
         await Task.detached(priority: .utility) {
             let folders = (try? FileManager.default.contentsOfDirectory(at: downloads, includingPropertiesForKeys: [.isDirectoryKey, .isSymbolicLinkKey], options: .skipsHiddenFiles)) ?? []
             for folder in folders {
                 guard let values = try? folder.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey]), values.isDirectory == true, values.isSymbolicLink != true else { continue }
-                let image = folder.appendingPathComponent("Claude-\(version).dmg")
+                let image = folder.appendingPathComponent("Claude-\(version).\(channel.packageExtension)")
                 let app = folder.appendingPathComponent("Prepared/Claude.app")
                 guard FileManager.default.fileExists(atPath: image.path), InstalledDesktop.read(app)?.version == version,
                       VendorSignature.verify(app, requirement: VendorSignature.claude) else { continue }
@@ -505,6 +586,19 @@ final class ClaudeDesktop: ObservableObject {
         }.value
     }
     func cancel() { task?.cancel() }
+    /// A channel switch retires the previous channel's release and prepared
+    /// download, then checks the new feed. Installed copies are never
+    /// downgraded: a copy newer than the channel stays until the channel catches up.
+    func channelChanged() async {
+        guard !preview, phase != .installing else { return }
+        if let previous = task { previous.cancel(); await previous.value }
+        guard phase != .installing else { return }
+        discardImage()
+        release = nil; failure = nil; downloadFailed = false; fraction = nil
+        automaticAttempt = nil; lastAttempt = nil; lastChecked = nil; checked = false
+        phase = .idle
+        await check()?.value
+    }
     func discardDownload() {
         guard phase == .ready else { return }
         discardImage(); failure = nil; phase = .idle
