@@ -573,9 +573,9 @@ struct PTProfileUpdatesView: View {
                 Button("Download updates") { session.downloadProfileUpdates(selection) }.buttonStyle(LauncherButton()).disabled(downloading || session.changingProfiles || pending.isEmpty || ready.count == pending.count)
                 Spacer()
                 if session.updatingProfiles || downloading { ProgressView().controlSize(.small) }
-                Button(profileID == nil ? "Update all (\(ready.count))" : "Update profile") {
+                Button(profileID == nil ? (ready.count == pending.count ? "Update all (\(ready.count))" : "Update ready (\(ready.count))") : "Update profile") {
                     Task { await session.installProfileUpdates(ready) }
-                }.buttonStyle(LauncherButton(.primary)).disabled(session.changingProfiles || ready.isEmpty || ready.count != pending.count)
+                }.buttonStyle(LauncherButton(.primary)).disabled(session.changingProfiles || ready.isEmpty)
             }
         }.padding(24).frame(width: 620).background(PaperBackground()).foregroundStyle(Palette.ink)
             .interactiveDismissDisabled(session.updatingProfiles)

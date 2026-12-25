@@ -141,27 +141,38 @@ final class ProfileStore: ObservableObject {
     func updateApproval(_ id: UUID) -> DesktopUpdateProcess? {
         profiles.first(where: { $0.id == id }).flatMap { application(for: $0) }.flatMap(DesktopUpdateProcess.init)
     }
-    func updateProfile(_ id: UUID, closing approvedClose: DesktopUpdateProcess?) async throws {
-        guard !busy, !actions.busy, let profile = profiles.first(where: { $0.id == id }) else { throw LauncherError(message: "This profile is busy or no longer in the library.") }
+    /// Updates the selected profiles in one batch. `approvals` are the running
+    /// processes captured at the click; those profiles reopen when they are done.
+    func updateProfiles(_ ids: [UUID], closing approvals: [UUID: DesktopUpdateProcess], status: @escaping (UUID, String) -> Void) async {
+        func fail(_ error: Error) { for id in ids { status(id, ProfileUpdateBatch.message(error)) } }
+        guard !busy, !actions.busy else { return fail(LauncherError(message: "Claude profiles are busy. Try again in a moment.")) }
+        guard desktop.phase == .ready else { return fail(LauncherError(message: "Download the update before installing.")) }
         busy = true
         defer { busy = false; desktop.releaseDestination(); refresh() }
-        guard let root = try root() else { throw CancellationError() }
-        defer { root.stopAccessingSecurityScopedResource() }
-        guard desktop.phase == .ready else { throw LauncherError(message: "Download the update before installing.") }
-        let access = try ApplicationsAccess.acquire()
-        defer { access.stopAccessingSecurityScopedResource() }
-        let wasRunning = approvedClose != nil
         do {
-            progress = "Preparing update for \(profile.name)…"
-            let target = try await prepareApp(for: profile, allowMissing: true)
-            guard try desktop.chooseDestination(in: root, targets: [target]) else { throw LauncherError(message: "Download the update before installing.") }
-            try await desktop.install(owners: [target: ManagedApplications.owner(profile.id)], closing: approvedClose.map { [target: $0] } ?? [:])
-            if ManagedApplications.exists(legacyAppURL(for: profile)) { _ = try await prepareApp(for: profile) }
-        } catch {
-            if wasRunning { try? await open(profile) }
-            throw error
-        }
-        if wasRunning { try await open(profile) }
+            guard let root = try root() else { throw CancellationError() }
+            defer { root.stopAccessingSecurityScopedResource() }
+            let access = try ApplicationsAccess.acquire()
+            defer { access.stopAccessingSecurityScopedResource() }
+            progress = "Preparing Claude update…"
+            var items: [ProfileUpdateBatch.Item] = []
+            for id in ids {
+                do {
+                    guard let profile = profiles.first(where: { $0.id == id }) else { throw LauncherError(message: "This profile is no longer in the library.") }
+                    items.append(.init(id: id, target: try await prepareApp(for: profile, allowMissing: true), closing: approvals[id]))
+                } catch { status(id, ProfileUpdateBatch.message(error)) }
+            }
+            let owners = Dictionary(items.map { ($0.target, ManagedApplications.owner($0.id)) }, uniquingKeysWith: { first, _ in first })
+            let closing = Dictionary(items.compactMap { item in item.closing.map { (item.target, $0) } }, uniquingKeysWith: { first, _ in first })
+            await ProfileUpdateBatch.run(items, appName: "Claude", status: status) { [self] finished in
+                guard try desktop.chooseDestination(in: root, targets: items.map(\.target)) else { throw LauncherError(message: "Download the update before installing.") }
+                try await desktop.install(owners: owners, closing: closing, finished: finished)
+            } reopen: { [self] item, updated in
+                guard let profile = profiles.first(where: { $0.id == item.id }) else { return }
+                if updated, ManagedApplications.exists(legacyAppURL(for: profile)) { _ = try await prepareApp(for: profile) }
+                if item.closing != nil { try await open(profile) }
+            }
+        } catch { fail(error) }
     }
     func runtimeDetail(_ profile: Profile) -> String? {
         guard running.contains(profile.id) else { return nil }

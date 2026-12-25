@@ -80,6 +80,7 @@ import Foundation
         print("PASS: malformed provider data leaves the other registry unchanged")
         await checkCombinedProfileState(claude: claude, codex: codex)
         try await checkActionsAndUpdateApproval(root: root)
+        await checkUpdateBatch(root: root)
         let demo = PTDemoStore()
         precondition(demo.profiles.count == 3 && demo.error == nil)
         await demo.copy(.claude)
@@ -206,4 +207,38 @@ import Foundation
         print("PASS: canceled and unverified downloads cannot install and do not remain ready")
     }
 
+    /// One profile that is slow to close must not hold back the others.
+    @MainActor static func checkUpdateBatch(root: URL) async {
+        let ids = (0..<4).map { _ in UUID() }
+        let blocked = ids[0], stopped = ids[1], quick = ids[2], broken = ids[3]
+        let approval = DesktopUpdateProcess(pid: -1, started: 1, path: "/fixture/Claude.app")
+        let items = ids.map { ProfileUpdateBatch.Item(id: $0, target: root.appendingPathComponent("\($0).app"), closing: $0 == stopped ? nil : approval) }
+        var results: [UUID: String] = [:], reopened: [UUID: Bool] = [:], versions: [URL: String] = [:], installs = 0
+        var release: CheckedContinuation<Void, Never>?
+        let batch = Task { @MainActor in
+            await ProfileUpdateBatch.run(items, appName: "Claude", status: { results[$0] = $1 }) { finished in
+                let failures = await DesktopInstallBatch.run(targets: items.map(\.target), version: "2.0.0",
+                                                             read: { url in versions[url].map { InstalledDesktop(url: url, version: $0) } }, finished: finished) { url in
+                    installs += 1
+                    if url == items[0].target { await withCheckedContinuation { release = $0 } }
+                    if url == items[3].target { throw LauncherError(message: "Disk full") }
+                    versions[url] = "2.0.0"
+                }
+                throw LauncherError(message: failures.joined())
+            } reopen: { item, updated in if item.closing != nil { reopened[item.id] = updated } }
+        }
+        func wait(_ condition: () -> Bool) async {
+            for _ in 0..<500 where !condition() { try? await Task.sleep(for: .milliseconds(10)) }
+        }
+        await wait { release != nil && results[stopped] == "Updated" && results[quick] == "Updated" && results[broken] == "Disk full" }
+        precondition(installs == 4 && results[stopped] == "Updated" && results[quick] == "Updated" && results[broken] == "Disk full")
+        precondition(reopened == [quick: true, broken: false] && results[blocked] == "Updating…")
+        DistributedNotificationCenter.default().postNotificationName(ProfileUpdateBatch.waitingToClose, object: items[0].target.path, userInfo: nil, deliverImmediately: true)
+        await wait { results[blocked]?.hasPrefix("Waiting for Claude to close") == true }
+        precondition(results[blocked]?.hasPrefix("Waiting for Claude to close") == true && results[quick] == "Updated")
+        release?.resume()
+        await batch.value
+        precondition(results[blocked] == "Updated" && reopened[blocked] == true && results[broken] == "Disk full")
+        print("PASS: profiles update together; one waiting to close says so and never delays, relabels or reopens the others")
+    }
 }

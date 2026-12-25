@@ -183,8 +183,9 @@ enum PTSheet: Identifiable {
     func checkProfileUpdates() async {
         guard !isPreview, !updatingProfiles else { return }
         updateResults = [:]
-        await claude.desktop.check()?.value
+        let claudeCheck = claude.desktop.check()
         await codex.desktop.check(force: true)
+        await claudeCheck?.value
     }
     func downloadProfileUpdates(_ selection: [PTProfile]) {
         guard !isPreview, !busy else { return }
@@ -201,15 +202,24 @@ enum PTSheet: Identifiable {
         }, uniquingKeysWith: { first, _ in first })
         updatingProfiles = true
         defer { updatingProfiles = false }
+        var ready: [PTProvider: [UUID]] = [:]
         for profile in selection where profileNeedsUpdate(profile) {
             guard profileUpdateReady(profile) else { updateResults[profile.id] = "Download the update first"; continue }
-            updateResults[profile.id] = "Preparing update…"
-            do {
-                if profile.provider == .claude { try await claude.updateProfile(profile.profileID, closing: approvals[profile.id]) }
-                else { try await codex.updateProfile(profile.profileID, closing: approvals[profile.id]) }
-                updateResults[profile.id] = "Updated"
-            } catch { updateResults[profile.id] = error.localizedDescription }
+            ready[profile.provider, default: []].append(profile.profileID)
         }
+        // Providers have separate stores and packages, so both batches run together.
+        let claudeIDs = ready[.claude] ?? [], codexIDs = ready[.codex] ?? []
+        async let claudeUpdates: Void = update(.claude, claudeIDs, approvals)
+        async let codexUpdates: Void = update(.codex, codexIDs, approvals)
+        _ = await (claudeUpdates, codexUpdates)
+    }
+    private func update(_ provider: PTProvider, _ ids: [UUID], _ approvals: [String: DesktopUpdateProcess]) async {
+        guard !ids.isEmpty else { return }
+        func key(_ id: UUID) -> String { provider.rawValue + ":" + id.uuidString }
+        let closing = Dictionary(uniqueKeysWithValues: ids.compactMap { id in approvals[key(id)].map { (id, $0) } })
+        let status: (UUID, String) -> Void = { [weak self] id, text in self?.updateResults[key(id)] = text }
+        if provider == .claude { await claude.updateProfiles(ids, closing: closing, status: status) }
+        else { await codex.updateProfiles(ids, closing: closing, status: status) }
     }
     func refresh() {
         guard !isPreview else { return }

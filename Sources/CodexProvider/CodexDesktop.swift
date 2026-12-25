@@ -162,8 +162,9 @@ struct CodexPreparedUpdate {
 enum CodexInstallBatch {
   @MainActor static func run(targets: [URL], build: Int,
                             read: @escaping @MainActor (URL) async -> InstalledCodex? = { InstalledCodex.read($0) },
+                            finished: @escaping ParallelInstall.Finished = { _, _ in },
                             install: @escaping @MainActor (URL) async throws -> Void) async -> [String] {
-    await ParallelInstall.run(targets) { target in
+    await ParallelInstall.run(targets, finished: finished) { target in
       if let current = await read(target), current.build >= build { return }
       try await install(target)
       guard let current = await read(target), current.build >= build else {
@@ -400,19 +401,20 @@ enum CodexInstallBatch {
   /// Only the explicit Install button calls this method; checks/downloads never do.
   /// `approvals` are running instances the user agreed to close; each is
   /// matched to the destination bundle it runs from.
-  func install(in library: URL, targets: [URL]? = nil, owners: [URL: String] = [:], closing: [URL: DesktopUpdateProcess] = [:], approvals: [DesktopUpdateProcess] = []) async throws {
+  func install(in library: URL, targets: [URL]? = nil, owners: [URL: String] = [:], closing: [URL: DesktopUpdateProcess] = [:], approvals: [DesktopUpdateProcess] = [],
+               finished: @escaping ParallelInstall.Finished = { _, _ in }) async throws {
     guard !installing, !downloading, let prepared else { throw CodexLauncherError("Download and verify the update before installing.") }
     guard prepared.library.standardizedFileURL == library.standardizedFileURL else { throw CodexLauncherError("This download belongs to a different library. Download it again for the current library.") }
     installing = true; failure = nil; progress = "Installing…"
     defer { installing = false }
     do {
       if let commitUpdate { installed = try await commitUpdate(prepared) }
-      else { try await commit(prepared, selectedTargets: targets, owners: owners, closing: closing, approvals: approvals) }
+      else { try await commit(prepared, selectedTargets: targets, owners: owners, closing: closing, approvals: approvals, finished: finished) }
       if targets == nil || (!updateAvailable && unverifiedInstallations.isEmpty) { clearPreparedDownload() }
       progress = "Installed"
     } catch { failure = error.localizedDescription; throw error }
   }
-  private func commit(_ prepared: CodexPreparedUpdate, selectedTargets: [URL]?, owners: [URL: String], closing explicit: [URL: DesktopUpdateProcess], approvals: [DesktopUpdateProcess]) async throws {
+  private func commit(_ prepared: CodexPreparedUpdate, selectedTargets: [URL]?, owners: [URL: String], closing explicit: [URL: DesktopUpdateProcess], approvals: [DesktopUpdateProcess], finished: @escaping ParallelInstall.Finished) async throws {
     let access = try ApplicationsAccess.acquire()
     defer { access.stopAccessingSecurityScopedResource() }
     await refreshAccessibleInstallations(in: prepared.library, force: true)
@@ -420,16 +422,16 @@ enum CodexInstallBatch {
     guard selectedTargets != nil || unverifiedInstallations.isEmpty else { throw CodexLauncherError("A Codex copy could not be verified. Check the listed paths before installing.") }
     let destination = ManagedApplications.base("codex")
     guard let staged = InstalledCodex.read(prepared.app.url), staged.build == prepared.release.build, staged.version == prepared.release.version else { throw CodexLauncherError("The prepared update changed. Download it again.") }
-    try await Task.detached { try staged.verifySignature() }.value
     var targets = selectedTargets ?? installations.filter { $0.build < prepared.release.build }.map(\.url).filter(ManagedApplications.isTopLevel)
     guard targets.allSatisfy(ManagedApplications.isTopLevel) else { throw CodexLauncherError("Move these apps to Applications before updating them.") }
     if selectedTargets == nil, InstalledCodex.read(destination) == nil { targets.append(destination) }
     let closing = explicit.merging(DesktopUpdateProcess.matching(approvals, targets: targets)) { chosen, _ in chosen }
-    guard try await installer.execute(["verify-prepared", staged.url.path, String(prepared.release.build), "codex"]) == "verified" else {
+    // The helper then fully checks the signature of every staged copy.
+    guard try await installer.execute(["assess-prepared", staged.url.path, String(prepared.release.build), "codex"]) == "verified" else {
       throw CodexLauncherError("The prepared update could not be verified. Download it again.")
     }
     progress = targets.count == 1 ? "Installing \(targets[0].lastPathComponent)…" : "Installing \(targets.count) copies…"
-    let failures = await CodexInstallBatch.run(targets: targets, build: prepared.release.build, read: { await self.readInstallation($0) }) { [closing, installer] target in
+    let failures = await CodexInstallBatch.run(targets: targets, build: prepared.release.build, read: { await self.readInstallation($0) }, finished: finished) { [closing, installer] target in
       var request = ["install-prepared", staged.url.path, target.path, String(prepared.release.build), "codex", owners[target] ?? ""]
       request += closing[target]?.arguments ?? []
       let result = try await installer.execute(request)

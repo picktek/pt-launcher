@@ -48,14 +48,19 @@ on run inputs
         my migrateProviderApp(source, target, provider, "")
         return "installed"
     end if
-    -- Checks a prepared app once before a batch of profile installs.
-    if (count of inputs) > 0 and (item 1 of inputs) is "verify-prepared" then
+    -- verify-prepared always checks the whole prepared app. assess-prepared runs
+    -- before a batch of installs and only needs this build's Gatekeeper
+    -- assessment to be current: every staged copy gets its own signature check.
+    if (count of inputs) > 0 and ((item 1 of inputs) is "verify-prepared" or (item 1 of inputs) is "assess-prepared") then
         if (count of inputs) is not 4 then error "Invalid prepared app check."
         set source to item 2 of inputs
         set expectedVersion to item 3 of inputs
         set provider to item 4 of inputs
         if provider is not "claude" and provider is not "codex" then error "Unknown app provider."
         my validateTarget(source)
+        if (item 1 of inputs) is "assess-prepared" then
+            if my isVerified(my verificationKey(source, expectedVersion, provider)) then return "verified"
+        end if
         my verifyOnce(source, expectedVersion, provider)
         return "verified"
     end if
@@ -495,8 +500,13 @@ on closeApprovedApp(closeRequest, provider, target, profileOwner)
     set actualStart to (approvedApp's launchDate()'s timeIntervalSince1970()) as real
     if actualStart - expectedStart > 0.001 or expectedStart - actualStart > 0.001 then error "The approved profile process restarted. Choose Update again."
     if not (approvedApp's terminate()) as boolean then error "The profile could not close normally. Finish its work and choose Update again."
-    repeat 300 times
+    -- The app may ask its user to confirm first. Say so after two seconds, and
+    -- allow two minutes to answer; other profiles keep updating meanwhile.
+    repeat with attempt from 1 to 1200
         if (approvedApp's isTerminated()) as boolean then return
+        if (attempt as integer) is 20 then
+            current application's NSDistributedNotificationCenter's defaultCenter()'s postNotificationName:"com.picktek.pt-launcher.waiting-to-close" object:target userInfo:(missing value) deliverImmediately:true
+        end if
         delay 0.1
     end repeat
     error "The profile is still open. Finish any save dialog and choose Update again."

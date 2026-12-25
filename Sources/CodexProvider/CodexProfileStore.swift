@@ -101,26 +101,37 @@ enum CodexProfileSheet: String, Identifiable {
   func updateApproval(_ id: UUID) -> DesktopUpdateProcess? {
     profiles.first(where: { $0.id == id }).flatMap { ProcessIdentity.match(profile: $0, library: library) }.flatMap(DesktopUpdateProcess.init)
   }
-  func updateProfile(_ id: UUID, closing approvedClose: DesktopUpdateProcess?) async throws {
-    guard !busy, !actions.busy, !desktop.installing, let profile = profiles.first(where: { $0.id == id }), ensureLibraryAccess() else {
-      throw CodexLauncherError("This profile is busy or its library is unavailable.")
+  /// Updates the selected profiles in one batch. `approvals` are the running
+  /// processes captured at the click; those profiles reopen when they are done.
+  func updateProfiles(_ ids: [UUID], closing approvals: [UUID: DesktopUpdateProcess], status: @escaping (UUID, String) -> Void) async {
+    func fail(_ error: Error) { for id in ids { status(id, ProfileUpdateBatch.message(error)) } }
+    guard !busy, !actions.busy, !desktop.installing, ensureLibraryAccess() else {
+      return fail(CodexLauncherError("Codex profiles are busy or their library is unavailable."))
     }
+    guard desktop.readyToInstall else { return fail(CodexLauncherError("Download the update before installing.")) }
     busy = true
     defer { busy = false; refresh() }
-    guard desktop.readyToInstall else { throw CodexLauncherError("Download the update before installing.") }
-    let access = try ApplicationsAccess.acquire()
-    defer { access.stopAccessingSecurityScopedResource() }
-    let wasRunning = approvedClose != nil
     do {
-      progress = "Preparing update for \(profile.name)…"
-      let target = try await prepareApp(for: profile, allowMissing: true)
-      try await desktop.install(in: library, targets: [target], owners: [target: ManagedApplications.owner(profile.id)], closing: approvedClose.map { [target: $0] } ?? [:])
-      if ManagedApplications.exists(legacyAppURL(for: profile)) { _ = try await prepareApp(for: profile) }
-    } catch {
-      if wasRunning { try? await openNow(id) }
-      throw error
-    }
-    if wasRunning { try await openNow(id) }
+      let access = try ApplicationsAccess.acquire()
+      defer { access.stopAccessingSecurityScopedResource() }
+      progress = "Preparing Codex update…"
+      var items: [ProfileUpdateBatch.Item] = []
+      for id in ids {
+        do {
+          guard let profile = profiles.first(where: { $0.id == id }) else { throw CodexLauncherError("This profile is no longer in the library.") }
+          items.append(.init(id: id, target: try await prepareApp(for: profile, allowMissing: true), closing: approvals[id]))
+        } catch { status(id, ProfileUpdateBatch.message(error)) }
+      }
+      let owners = Dictionary(items.map { ($0.target, ManagedApplications.owner($0.id)) }, uniquingKeysWith: { first, _ in first })
+      let closing = Dictionary(items.compactMap { item in item.closing.map { (item.target, $0) } }, uniquingKeysWith: { first, _ in first })
+      await ProfileUpdateBatch.run(items, appName: "Codex", status: status) { [self] finished in
+        try await desktop.install(in: library, targets: items.map(\.target), owners: owners, closing: closing, finished: finished)
+      } reopen: { [self] item, updated in
+        guard let profile = profiles.first(where: { $0.id == item.id }) else { return }
+        if updated, ManagedApplications.exists(legacyAppURL(for: profile)) { _ = try await prepareApp(for: profile) }
+        if item.closing != nil { try await openNow(item.id) }
+      }
+    } catch { fail(error) }
   }
   func runtimeDetail(_ profile: CodexProfile) -> String? {
     guard running.contains(profile.id) else { return nil }

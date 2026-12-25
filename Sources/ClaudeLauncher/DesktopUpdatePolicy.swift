@@ -422,19 +422,80 @@ enum DesktopAppDiscovery {
 
 /// Runs one install per target at the same time. Each target is a separate
 /// app bundle with its own staging folder, so copies never share files. The
-/// failures come back in target order.
+/// failures come back in target order. `finished` runs as soon as its own
+/// target is done, so one slow copy never holds back the others.
 enum ParallelInstall {
-    @MainActor static func run(_ targets: [URL], _ body: @escaping @MainActor (URL) async throws -> Void) async -> [String] {
+    typealias Finished = @MainActor (URL, Error?) async -> Void
+    @MainActor static func run(_ targets: [URL], finished: @escaping Finished = { _, _ in }, _ body: @escaping @MainActor (URL) async throws -> Void) async -> [String] {
         await withTaskGroup(of: (Int, String?).self) { group in
             for (index, url) in targets.enumerated() {
                 group.addTask { @MainActor in
-                    do { try await body(url); return (index, nil) }
-                    catch { return (index, "\(url.path): \(error.localizedDescription)") }
+                    do { try await body(url) }
+                    catch { await finished(url, error); return (index, "\(url.path): \(error.localizedDescription)") }
+                    await finished(url, nil)
+                    return (index, nil)
                 }
             }
             var failures: [(Int, String)] = []
             for await (index, failure) in group { if let failure { failures.append((index, failure)) } }
             return failures.sorted { $0.0 < $1.0 }.map(\.1)
         }
+    }
+}
+
+/// Updates several profiles of one provider together: one install batch, with
+/// each profile reopened and reported as soon as its own copy is ready.
+@MainActor enum ProfileUpdateBatch {
+    /// Posted by the install helper, with the target path, when an app the user
+    /// agreed to close is still open shortly after being asked to quit.
+    static let waitingToClose = Notification.Name("com.picktek.pt-launcher.waiting-to-close")
+    struct Item {
+        let id: UUID
+        let target: URL
+        /// The running process the user approved closing, if there is one.
+        let closing: DesktopUpdateProcess?
+    }
+
+    static func run(_ items: [Item], appName: String, status: @escaping (UUID, String) -> Void,
+                    install: (@escaping ParallelInstall.Finished) async throws -> Void,
+                    reopen: @escaping (Item, _ updated: Bool) async throws -> Void) async {
+        guard !items.isEmpty else { return }
+        let byPath = Dictionary(items.map { ($0.target.path, $0) }, uniquingKeysWith: { first, _ in first })
+        var settled = Set<UUID>()
+        for item in items { status(item.id, "Updating…") }
+        let center = DistributedNotificationCenter.default()
+        let observer = center.addObserver(forName: waitingToClose, object: nil, queue: .main) { note in
+            guard let path = note.object as? String else { return }
+            MainActor.assumeIsolated {
+                guard let item = byPath[path], !settled.contains(item.id), let closing = item.closing else { return }
+                status(item.id, "Waiting for \(appName) to close. It may be asking you to confirm in its window.")
+                // Only while the user is still watching the update here.
+                if NSApp?.isActive == true, let app = DesktopAppDiscovery.application(pid: closing.pid) {
+                    NSApp.yieldActivation(to: app)
+                    app.activate(from: .current, options: [.activateAllWindows])
+                }
+            }
+        }
+        defer { center.removeObserver(observer) }
+        do {
+            try await install { url, error in
+                guard let item = byPath[url.path] else { return }
+                settled.insert(item.id)
+                if let error {
+                    status(item.id, message(error))
+                    if item.closing != nil { try? await reopen(item, false) }
+                    return
+                }
+                if item.closing != nil { status(item.id, "Reopening…") }
+                do { try await reopen(item, true); status(item.id, "Updated") }
+                catch { status(item.id, "Updated, but it needs attention: " + message(error)) }
+            }
+        } catch {
+            // Copies that finished keep their own result.
+            for item in items where !settled.contains(item.id) { status(item.id, message(error)) }
+        }
+    }
+    static func message(_ error: Error) -> String {
+        error is CancellationError ? "Update canceled" : error.localizedDescription
     }
 }

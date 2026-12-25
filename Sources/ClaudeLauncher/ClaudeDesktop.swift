@@ -215,8 +215,9 @@ enum DesktopImageDigest {
 enum DesktopInstallBatch {
     @MainActor static func run(targets: [URL], version: String,
                                read: @escaping @MainActor (URL) async -> InstalledDesktop? = { InstalledDesktop.read($0) },
+                               finished: @escaping ParallelInstall.Finished = { _, _ in },
                                install: @escaping @MainActor (URL) async throws -> Void) async -> [String] {
-        await ParallelInstall.run(targets) { url in
+        await ParallelInstall.run(targets, finished: finished) { url in
             guard let expected = DesktopVersion(version) else { throw LauncherError(message: "The update version is invalid.") }
             if let found = await read(url) {
                 guard let current = DesktopVersion(found.version) else { throw LauncherError(message: "The installed version could not be read.") }
@@ -630,17 +631,19 @@ final class ClaudeDesktop: ObservableObject {
     func releaseDestination() { destinations = [] }
     /// `approvals` are running instances the user agreed to close; each is
     /// matched to the destination bundle it runs from.
-    func install(owners: [URL: String] = [:], closing explicit: [URL: DesktopUpdateProcess] = [:], approvals: [DesktopUpdateProcess] = []) async throws {
+    func install(owners: [URL: String] = [:], closing explicit: [URL: DesktopUpdateProcess] = [:], approvals: [DesktopUpdateProcess] = [],
+                 finished: @escaping ParallelInstall.Finished = { _, _ in }) async throws {
         guard phase == .ready, let image, let version = imageVersion, !destinations.isEmpty else { throw LauncherError(message: "Download the update before installing.") }
         let closing = explicit.merging(DesktopUpdateProcess.matching(approvals, targets: destinations)) { chosen, _ in chosen }
         let access = try ApplicationsAccess.acquire()
         defer { access.stopAccessingSecurityScopedResource() }
         phase = .installing
         let source = image.deletingLastPathComponent().appendingPathComponent("Prepared/Claude.app")
-        // One full check of the prepared app; each profile copy then checks its own seal.
+        // Make sure this build's Gatekeeper assessment is current before copies
+        // run together; each staged copy then gets its own full signature check.
         installingPath = "Checking the update…"
         do {
-            guard try await installer.execute(["verify-prepared", source.path, version, "claude"]) == "verified" else {
+            guard try await installer.execute(["assess-prepared", source.path, version, "claude"]) == "verified" else {
                 throw LauncherError(message: "The prepared update could not be verified. Download it again.")
             }
         } catch {
@@ -648,7 +651,7 @@ final class ClaudeDesktop: ObservableObject {
             throw error
         }
         installingPath = destinations.count == 1 ? destinations[0].path : "Updating \(destinations.count) copies…"
-        let failures = await DesktopInstallBatch.run(targets: destinations, version: version, read: { await self.readInstallation($0) }) { [closing, installer] appURL in
+        let failures = await DesktopInstallBatch.run(targets: destinations, version: version, read: { await self.readInstallation($0) }, finished: finished) { [closing, installer] appURL in
             var request = ["install-prepared", source.path, appURL.path, version, "claude", owners[appURL] ?? ""]
             request += closing[appURL]?.arguments ?? []
             let result = try await installer.execute(request)
